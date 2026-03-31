@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sob Avaria — Beta Readers</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;1,9..144,300&family=VT323&family=Share+Tech+Mono&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d010c;
+      --bg2: #140213;
+      --neon: #d4ff00;
+      --neon-glow: rgba(212, 255, 0, 0.3);
+      --purple: #2a0033;
+      --purple-glow: rgba(139, 92, 246, 0.2);
+      --purple2: #1a021d;
+      --purple3: #4a0055;
+      --text: #f0e6f2;
+      --text-dim: #b399c2;
+      --accent: #ff00cc;
+      --scan: rgba(212, 255, 0, 0.02);
+      --font-body: 'EB Garamond', Georgia, serif;
+      --font-mono: 'Share Tech Mono', monospace;
+      --font-pixel: 'VT323', monospace;
+      --font-display: 'Fraunces', serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Selection Color */
+    ::selection {
+      background: var(--neon);
+      color: var(--bg);
+    }
+
+    /* Scanlines overlay */
+    .scanlines {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        var(--scan) 2px,
+        var(--scan) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Noise texture */
+    .noise {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+      opacity: 0.3;
+      pointer-events: none;
+      z-index: 998;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      border-bottom: 1px solid var(--purple3);
+      padding: 16px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: rgba(13, 1, 12, 0.8);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .site-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--neon), transparent);
+      animation: scanH 4s linear infinite;
+    }
+
+    @keyframes scanH {
+      0%, 100% { transform: scaleX(0.5); opacity: 0.2; }
+      50% { transform: scaleX(1); opacity: 0.8; }
+    }
+
+    .header-tag {
+      font-family: var(--font-pixel);
+      font-size: 16px;
+      color: var(--neon);
+      letter-spacing: 2px;
+    }
+
+    .header-status {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--accent);
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--accent);
+      animation: blink 1.5s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 100px 40px 80px;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--neon);
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+      display: block;
+      opacity: 0.8;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3.5em, 12vw, 7.5em);
+      font-weight: 700;
+      line-height: 0.85;
+      color: var(--text);
+      position: relative;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    .hero-sub {
+      font-family: var(--font-display);
+      font-size: 1.25em;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text-dim);
+      margin: 0 auto;
+      max-width: 600px;
+      line-height: 1.4;
+    }
+
+    /* ── READER NOTE ── */
+    .reader-note {
+      max-width: 700px;
+      margin: 0 auto 80px;
+      padding: 0 40px;
+    }
+
+    .note-box {
+      border: 1px solid var(--purple3);
+      border-left: 4px solid var(--neon);
+      padding: 30px;
+      background: var(--bg2);
+      position: relative;
+      box-shadow: 20px 20px 0 var(--purple2);
+    }
+
+    .note-box::before {
+      content: '// ACESSO ANTECIPADO';
+      position: absolute;
+      top: -10px; left: 20px;
+      font-family: var(--font-pixel);
+      font-size: 14px;
+      color: var(--neon);
+      background: var(--bg);
+      padding: 0 10px;
+      letter-spacing: 2px;
+    }
+
+    .note-box p {
+      font-size: 1.1em;
+      font-style: italic;
+      color: var(--text-dim);
+      line-height: 1.6;
+    }
+
+    /* ── TEXT CONTENT ── */
+    .text-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0 40px 100px;
+    }
+
+    .chapter-header {
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    .chapter-label {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--neon);
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      opacity: 0.6;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .chapter-title {
+      font-family: var(--font-display);
+      font-size: 2.5em;
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .chapter-content {
+      font-size: 21px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+
+    .chapter-content p {
+      margin-bottom: 1.6em;
+      text-indent: 2.5em;
+      text-align: justify;
+    }
+
+    .chapter-content p:first-child,
+    .chapter-content p.no-i {
+      text-indent: 0;
+    }
+
+    .chapter-content .dialog {
+      text-indent: 0;
+      padding-left: 1.5em;
+      border-left: 2px solid var(--purple3);
+      color: #e0cfe0;
+      margin-bottom: 1.4em;
+      font-style: italic;
+    }
+
+    .chapter-content em {
+      color: var(--neon);
+      font-style: normal;
+      font-weight: 500;
+    }
+
+    .text-divider {
+      text-align: center;
+      margin: 60px 0;
+      color: var(--purple3);
+      font-family: var(--font-mono);
+      letter-spacing: 10px;
+    }
+
+    /* ── FEEDBACK FORM ── */
+    .feedback-section {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 80px 40px 120px;
+      background: var(--bg2);
+      border: 1px solid var(--purple3);
+      position: relative;
+    }
+
+    .feedback-section::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; width: 40px; height: 40px;
+      border-top: 2px solid var(--neon);
+      border-left: 2px solid var(--neon);
+    }
+
+    .feedback-header {
+      margin-bottom: 60px;
+      text-align: center;
+    }
+
+    .feedback-title {
+      font-family: var(--font-display);
+      font-size: 3em;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feedback-title span { color: var(--neon); }
+
+    .feedback-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+
+    .field-label {
+      font-family: var(--font-pixel);
+      font-size: 18px;
+      color: var(--neon);
+      letter-spacing: 2px;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .stars {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .star-btn {
+      font-family: var(--font-pixel);
+      font-size: 24px;
+      background: var(--bg);
+      border: 1px solid var(--purple3);
+      color: var(--purple3);
+      padding: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .star-btn:hover, .star-btn.active {
+      color: var(--neon);
+      border-color: var(--neon);
+      box-shadow: 0 0 15px var(--neon-glow);
+    }
+
+    .field-group { margin-bottom: 40px; }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--purple3);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 18px;
+      padding: 16px;
+      transition: border-color 0.3s;
+    }
+
+    .field-input:focus {
+      border-color: var(--neon);
+      outline: none;
+    }
+
+    textarea.field-input { min-height: 150px; }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--purple3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .check-item:hover { border-color: var(--neon); color: var(--neon); }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--neon);
+      color: var(--bg);
+      font-family: var(--font-pixel);
+      font-size: 24px;
+      padding: 20px;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 4px;
+      transition: 0.3s;
+    }
+
+    .submit-btn:hover {
+      background: #e6ff00;
+      box-shadow: 0 0 30px var(--neon-glow);
+      transform: translateY(-2px);
+    }
+
+    footer {
+      padding: 60px 40px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      letter-spacing: 2px;
+    }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: 4em; }
+      .chapter-content { font-size: 19px; }
+      .text-wrapper, .feedback-section { padding: 40px 20px; }
+      .stars { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scanlines"></div>
+  <div class="noise"></div>
+
+  <header class="site-header">
+    <span class="header-tag">SOB AVARIA // BETA_ACCESS</span>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      SYNC_ACTIVE
+    </div>
+  </header>
+
+  <section class="hero">
+    <span class="hero-eyebrow">FRAGMENTO #001 — VIC ALVES</span>
+    <h1 class="hero-title">Sob Avaria</h1>
+    <p class="hero-sub">Um narcisista, uma lata amassada e a garota que quebrou a simetria às 17h31.</p>
+  </section>
+
+  <div class="reader-note">
+    <div class="note-box">
+      <p>Você está acessando um rascunho bruto. Sem filtros, sem polimento editorial final. Preciso da sua percepção crua: o que te prendeu? O que te expulsou da cena? Sua honestidade é o que termina de escrever essa história.</p>
+    </div>
+  </div>
+
+  <article class="text-wrapper">
+    <header class="chapter-header">
+      <span class="chapter-label">Capítulo 01</span>
+      <h2 class="chapter-title">Repulsa</h2>
+    </header>
+
+    <div class="chapter-content">
+      <p class="no-i">Lojas de conveniência são a salvação de todo universitário médio. Toda boa loja que se preze fica perto de um ponto de ônibus.</p>
+      <p>Chego sempre com alguns minutos de antecedência só para passar em uma que fica logo em frente ao meu ponto. Não que a porta do estabelecimento me deixasse passar; é quase certo que ela vá abrir apenas alguns centímetros. Me forçando a passar de lado por ela.</p>
+      <p>Xingar essa merda virou rotina, e desta vez não foi diferente. Olhei para a porta e soltei um:</p>
+      <p class="dialog no-i">— Caralho de porta tomando meu tempo.</p>
+      <p>Logo fecho o bico ao sentir o cheiro de mofo mais forte do que nunca. A manutenção horrível desse lugar chega a ser impressionante; quase tão impressionante quanto o vazio do local nesse horário. Nada circula aqui: nem o ar, tampouco as pessoas.</p>
+      <p>Sigo em direção ao corredor; é difícil não me sentir intimidado pelo tamanho que ele tem. Quando não tem ninguém aqui, é difícil não me sentir... minúsculo. Em dias normais é fácil me distrair. Costuma ter todo tipo de gente velha; a maioria gosta de me olhar torto. Como se estivessem vendo um ET.</p>
+      <p>E, para piorar, esse mercado sempre põe a coisa que eu quero bem longe. Passo por pisos molhados, por pães de marca duvidosa, por sardinhas... opa, sardinhas. Será que...? O quê? Mudaram esse lixo de lugar? Sardinhas ao azeite com legumes. Que legumes? Boa pergunta, isso não diz nada. E, ainda assim, o que eu realmente quero está lá nos fundos. Que injustiça!</p>
+      
+      <div class="text-divider">***</div>
+
+      <p class="no-i">Coloco aquela brincadeira de mau gosto no lugar, indignado, e sigo meu caminho. Mais alguns segundos de caminhada; parecem horas. Esse mercado não tem fim. Aposto que ele nem deve ter cinco metros cúbicos. Mas ainda assim, é sem fundo.</p>
+      <p>Ao chegar, a prateleira está vazia desta vez. Não acredito que compraram tudo... Ah, espera. Me estico para pegar algo prata-avermelhado no fundo da prateleira. Tenho certeza: esse horário sempre tem pelo menos um! Puxo a latinha, um pouco amassada do lado, mas a imperfeição é o charme. Além disso, esse horário nunca me decepciona: 17:31 em ponto! É totalmente mérito meu!</p>
+      <p>Sigo meu caminho. Voltar para o início da loja é estranhamente mais rápido. Esse lugar certamente é muito estranho; quebra totalmente as leis do universo. Bem, não importa. Pelo menos vamos à minha parte favorita. Já mando um cumprimento:</p>
+      <p class="dialog no-i">— Fala comigo, fuman...</p>
+      <p>Não me deparo com o "Chaminé" atendendo. No, é outra pessoa. Uma garota de luvas listradas. O que essa porpeta tá fazendo aqui? Desse tamanho, deve ter sido ela que comeu todas as minhas sardinhas. E ainda aproveitou para passar o azeite da outra no cabelo — escuro como a noite; mas oleoso que só.</p>
+      <p>Deu para ver pelos meus comentários que odeio surpresas. Para piorar é uma garota. No caminho da minha rotina. Ela mais parece uma adolescente. Essa esquisita está há dois minutos inteiros me ignorando. Desde a minha falha tentativa de falar algo. Ela segue mexendo no celular; um vídeo de fofoca ligado no 2x. É deplorável.</p>
+      <p>Então, ela finalmente me olha de canto, rapidamente, e fala com aquela boca sebosa dela:</p>
+      <p class="dialog no-i">— Três e oitenta, esquisito.</p>
+      <p>A voz dela é tão debochada quanto imaginei. Decido falar algo enquanto pego o dinheiro; quero ver se ela sabe interagir igual a gente:</p>
+      <p class="dialog no-i">— Encareceu, hein? O dono deve estar bancando os filhos mimados dele com essa grana. Essa merda devia fechar logo.</p>
+      <p>Ela finalmente olha para mim e, com tom de surpresa, diz:</p>
+      <p class="dialog no-i">— Hein? Sabe que é do meu pai que você tá falando, né?</p>
+      <p>Sorte grande, então. Continuo falando:</p>
+      <p class="dialog no-i">— E daí? A nepobaby vai chorar?</p>
+      <p>Honestamente, eu não sabia como me sentir naquela situação. Provocar não é algo a que eu esteja acostumado. Algo naquela garota me transformou. O espanto dela logo virou uma gargalhada sincera, seguida de um comentário ofegante:</p>
+      <p class="dialog no-i">— Meu pai te enfiaria a porrada se estivesse aqui para ouvir isso. Você sabe, né?</p>
+      <p>Fiquei sem resposta. Paralisado. De medo? Não. Eu sei bem o que é o medo; isso era diferente. Mas ela seguiu para uma pergunta que mudou tudo na hora:</p>
+      <p class="dialog no-i">— Qual o seu insta, esquisito?</p>
+      <p>Gaguejando um pouco, respondi:</p>
+      <p class="dialog no-i">— Ah, @G4Bl1SS.</p>
+      <p>Ela me seguiu, deu uma piscada, e retornou ao vídeo sem dizer mais nada. Fez questão de apoiar os pés descalços em cima do balcão. Unhas pintadas de verde-escuro. O esmalte de uns três dedos já lascado. Os pés estavam levemente cinzas — um pouco de sujeira acumulada, talvez? Nada que desse para dizer que estavam realmente sujos.</p>
+      <p>Pera, por que eu estava analisando aquilo? Ela estava com os pés lá. Onde eu pago minhas coisas! Mas o fato não me enojou como deveria.</p>
+      <p>Dei-me conta de que estava parado. Encarando os pés dela, por não sei quantos minutos. Virei-me e acelerei o passo até a porta. Não ousei olhar para trás. Quase perdi o ônibus aquele dia. O que foi aquilo? Quem é essa garota? E por que eu daria tudo para vê-la rir daquele jeito de novo?</p>
+    </div>
+  </article>
+
+  <section class="feedback-section">
+    <div class="feedback-header">
+      <h2 class="feedback-title">Sua <span>Voz</span></h2>
+      <p class="feedback-sub">// TRANSMISSÃO DE FEEDBACK BETA</p>
+    </div>
+
+    <form action="https://formsubmit.co/vicprofessional2006@gmail.com" method="POST" id="feedbackForm"> 
+      <input type="hidden" name="_subject" value="Novo Feedback: Sob Avaria!"> 
+      <input type="hidden" name="_captcha" value="false"> 
+      <input type="hidden" name="_template" value="table"> 
+      <input type="hidden" name="_next" value="https://seusite.com/obrigado.html"> 
+      
+      <div class="field-group"> 
+        <label class="field-label">IDENTIFICAÇÃO</label> 
+        <input type="text" class="field-input" name="nome" placeholder="Seu nome ou pseudônimo" required> 
+      </div> 
+ 
+      <div class="field-group"> 
+        <label class="field-label">IMPACTO GERAL (1-5)</label> 
+        <div class="stars" id="starGroup"> 
+          <button type="button" class="star-btn" data-val="1">01</button> 
+          <button type="button" class="star-btn" data-val="2">02</button> 
+          <button type="button" class="star-btn" data-val="3">03</button> 
+          <button type="button" class="star-btn" data-val="4">04</button> 
+          <button type="button" class="star-btn" data-val="5">05</button> 
+        </div> 
+        <input type="hidden" name="nota" id="notaInput" value="" required> 
+      </div> 
+ 
+      <div class="field-group"> 
+        <label class="field-label">O QUE TE PRENDEU?</label> 
+        <textarea class="field-input" name="o_que_prendeu" placeholder="Cenas, diálogos ou sensações..."></textarea> 
+      </div> 
+ 
+      <div class="field-group"> 
+        <label class="field-label">O QUE TE EXPULSOU?</label> 
+        <textarea class="field-input" name="o_que_expulsou" placeholder="Onde ficou confuso ou inacreditável?"></textarea> 
+      </div> 
+ 
+      <div class="field-group"> 
+        <label class="field-label">VETORES DE DESTAQUE</label> 
+        <div class="check-grid"> 
+          <label class="check-item"><input type="checkbox" name="destaque_voz" value="sim"><span>VOZ_NARRATIVA</span></label> 
+          <label class="check-item"><input type="checkbox" name="destaque_ritmo" value="sim"><span>RITMO_CENA</span></label> 
+          <label class="check-item"><input type="checkbox" name="destaque_dialogo" value="sim"><span>DIALOGO_ATIVO</span></label> 
+          <label class="check-item"><input type="checkbox" name="destaque_psique" value="sim"><span>PSIQUE_PERSONAGEM</span></label> 
+          <label class="check-item"><input type="checkbox" name="destaque_atmosfera" value="sim"><span>ATMOSFERA</span></label> 
+        </div> 
+      </div> 
+ 
+      <div class="field-group"> 
+        <label class="field-label">CONTINUARIA A LEITURA?</label> 
+        <div class="check-grid"> 
+          <label class="check-item"><input type="radio" name="continuaria" value="sim" required><span>SIM_TOTAL</span></label> 
+          <label class="check-item"><input type="radio" name="continuaria" value="talvez"><span>TALVEZ</span></label> 
+          <label class="check-item"><input type="radio" name="continuaria" value="nao"><span>NEGATIVO</span></label> 
+        </div> 
+      </div> 
+ 
+      <button type="submit" class="submit-btn">ENVIAR TRANSMISSÃO ›</button> 
+    </form> 
+ 
+    <div id="successMsg" style="display:none; text-align: center; font-family: var(--font-pixel); color: var(--neon); padding: 40px; border: 1px solid var(--neon);"> 
+      TRANSMISSÃO CONCLUÍDA. OBRIGADO PELA HONESTIDADE. 
+    </div> 
+  </section> 
+ 
+  <footer>
+    <span>© VIC ALVES // SOB AVARIA</span>
+    <span>BETA_V0.2 // 2025</span>
+  </footer>
+
+  <script> 
+    // Lógica das Estrelas 
+    const stars = document.querySelectorAll('.star-btn'); 
+    const notaInput = document.getElementById('notaInput'); 
+ 
+    stars.forEach(btn => { 
+      btn.addEventListener('click', () => { 
+        const val = btn.dataset.val; 
+        notaInput.value = val; 
+        stars.forEach((s, i) => s.classList.toggle('active', i < val)); 
+      }); 
+    }); 
+ 
+    // O FormSubmit lida com o envio nativamente, 
+    // mas vamos manter um pequeno script para validar as estrelas antes de enviar. 
+    const form = document.getElementById('feedbackForm'); 
+    form.addEventListener('submit', function(e) { 
+      if (!notaInput.value) { 
+        e.preventDefault(); 
+        alert('Por favor, selecione uma nota de 1 a 5 antes de enviar.'); 
+      } 
+    }); 
+  </script>
+</body>
+</html>
